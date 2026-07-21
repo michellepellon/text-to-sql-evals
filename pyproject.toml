@@ -1,0 +1,38 @@
+[project]
+name = "text-to-sql-evals"
+version = "0.1.0"
+description = "Eval-harness pattern for text-to-SQL systems: golden sets, execution-based scoring, regression tracking"
+readme = "README.md"
+authors = [
+    { name = "Michelle Pellon", email = "mgracepellon+github@gmail.com" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.13"
+dependencies = [
+    "duckdb>=1.5.4",
+    "pyyaml>=6.0.3",
+]
+
+[project.scripts]
+t2s-evals = "t2s_evals.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.18,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "t2s_evals"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "ruff>=0.15.22",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 100

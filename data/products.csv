@@ -1,0 +1,21 @@
+product_id,name,category,price
+1,Wireless Mouse,Electronics,24.99
+2,Mechanical Keyboard,Electronics,89.00
+3,USB-C Hub,Electronics,39.50
+4,Webcam,Electronics,54.25
+5,Monitor Stand,Electronics,32.00
+6,French Press,Kitchen,28.00
+7,Chef Knife,Kitchen,62.75
+8,Cutting Board,Kitchen,19.99
+9,Kettle,Kitchen,44.10
+10,Spice Rack,Kitchen,21.40
+11,Trail Backpack,Outdoors,74.99
+12,Camp Stove,Outdoors,58.30
+13,Water Filter,Outdoors,36.80
+14,Headlamp,Outdoors,22.15
+15,Sleeping Pad,Outdoors,66.00
+16,Desk Lamp,Office,31.25
+17,Notebook Set,Office,12.50
+18,Standing Mat,Office,47.60
+19,Pen Pack,Office,8.99
+20,Paper Tray,Office,15.75
