@@ -1,0 +1,17 @@
+# ABOUTME: CI: lint with ruff, run the full test suite (including golden-set
+# ABOUTME: verification and CLI end-to-end tests) on every push and pull request.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run pytest
+      - run: uv run t2s-evals verify goldens/retail.yaml

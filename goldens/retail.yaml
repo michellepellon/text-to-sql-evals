@@ -1,0 +1,217 @@
+# ABOUTME: Golden set for the bundled retail dataset: 24 hand-verified cases pairing
+# ABOUTME: a natural-language question with reference SQL and its verified row count.
+#
+# Every reference query in this file was executed against data/*.csv and its
+# results reviewed by hand before the expected_rows anchor was recorded.
+# If you regenerate the dataset, run `t2s-evals verify goldens/retail.yaml`.
+#
+# Questions state the expected result columns explicitly. Execution-based
+# scoring compares full result sets, so an underspecified question would
+# penalize correct SQL that merely chose different columns.
+
+cases:
+  - id: count_customers
+    question: How many customers are there in total? Return a single number.
+    sql: SELECT COUNT(*) FROM customers
+    tags: [easy, aggregate]
+    expected_rows: 1
+
+  - id: count_orders
+    question: How many orders have been placed in total? Return a single number.
+    sql: SELECT COUNT(*) FROM orders
+    tags: [easy, aggregate]
+    expected_rows: 1
+
+  - id: distinct_categories
+    question: List the distinct product categories. Return one column with the category names.
+    sql: SELECT DISTINCT category FROM products
+    tags: [easy]
+    expected_rows: 4
+
+  - id: tx_customer_count
+    question: How many customers are located in the state of Texas (TX)? Return a single number.
+    sql: SELECT COUNT(*) FROM customers WHERE state = 'TX'
+    tags: [filter, aggregate]
+    expected_rows: 1
+
+  - id: delivered_order_count
+    question: How many orders have the status 'delivered'? Return a single number.
+    sql: SELECT COUNT(*) FROM orders WHERE status = 'delivered'
+    tags: [filter, aggregate]
+    expected_rows: 1
+
+  - id: most_expensive_product
+    question: Which single product has the highest price? Return its name and price.
+    sql: SELECT name, price FROM products ORDER BY price DESC LIMIT 1
+    tags: [ranking]
+    expected_rows: 1
+
+  - id: top5_products_by_price
+    question: >-
+      List the five most expensive products from highest to lowest price.
+      Return product name and price, in that order of rows.
+    sql: SELECT name, price FROM products ORDER BY price DESC, name LIMIT 5
+    tags: [ranking]
+    order_matters: true
+    expected_rows: 5
+
+  - id: orders_2025_count
+    question: How many orders were placed during the calendar year 2025? Return a single number.
+    sql: >-
+      SELECT COUNT(*) FROM orders
+      WHERE order_date >= DATE '2025-01-01' AND order_date < DATE '2026-01-01'
+    tags: [date, aggregate]
+    expected_rows: 1
+
+  - id: gross_revenue
+    question: >-
+      What is the total gross revenue across all order line items, where a line
+      item's revenue is quantity times unit price? Return a single number.
+    sql: SELECT SUM(quantity * unit_price) FROM order_items
+    tags: [aggregate]
+    expected_rows: 1
+
+  - id: revenue_by_category
+    question: >-
+      What is the gross revenue (quantity times unit price) for each product
+      category? Return category and revenue.
+    sql: >-
+      SELECT p.category, SUM(oi.quantity * oi.unit_price)
+      FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+      GROUP BY p.category
+    tags: [join, group]
+    expected_rows: 4
+
+  - id: top_customer_by_spend
+    question: >-
+      Which customer has the highest total spend across all their orders, where
+      spend is quantity times unit price? Return the customer's name and their total spend.
+    sql: >-
+      SELECT c.name, SUM(oi.quantity * oi.unit_price) AS spend
+      FROM customers c
+      JOIN orders o ON o.customer_id = c.customer_id
+      JOIN order_items oi ON oi.order_id = o.order_id
+      GROUP BY c.name ORDER BY spend DESC LIMIT 1
+    tags: [join, ranking]
+    expected_rows: 1
+
+  - id: repeat_customers_over5
+    question: How many customers have placed more than five orders? Return a single number.
+    sql: >-
+      SELECT COUNT(*) FROM (
+        SELECT customer_id FROM orders GROUP BY customer_id HAVING COUNT(*) > 5
+      )
+    tags: [group, subquery]
+    expected_rows: 1
+
+  - id: chef_knife_orders
+    question: >-
+      How many distinct orders include the product named 'Chef Knife'?
+      Return a single number.
+    sql: >-
+      SELECT COUNT(DISTINCT oi.order_id)
+      FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+      WHERE p.name = 'Chef Knife'
+    tags: [join, filter]
+    expected_rows: 1
+
+  - id: avg_order_total
+    question: >-
+      What is the average order total, where an order's total is the sum of
+      quantity times unit price over its line items? Return a single number.
+    sql: >-
+      SELECT AVG(t.total) FROM (
+        SELECT SUM(quantity * unit_price) AS total FROM order_items GROUP BY order_id
+      ) t
+    tags: [subquery, aggregate]
+    expected_rows: 1
+
+  - id: orders_per_status
+    question: How many orders are there for each order status? Return status and count.
+    sql: SELECT status, COUNT(*) FROM orders GROUP BY status
+    tags: [group]
+    expected_rows: 4
+
+  - id: max_items_per_order
+    question: >-
+      What is the largest number of line items on any single order?
+      Return a single number.
+    sql: SELECT MAX(n) FROM (SELECT COUNT(*) AS n FROM order_items GROUP BY order_id)
+    tags: [subquery, aggregate]
+    expected_rows: 1
+
+  - id: monthly_orders_2025
+    question: >-
+      For each month of 2025 that has orders, how many orders were placed?
+      Return the month number and the count, ordered by month ascending.
+    sql: >-
+      SELECT MONTH(order_date) AS month, COUNT(*)
+      FROM orders WHERE YEAR(order_date) = 2025
+      GROUP BY month ORDER BY month
+    tags: [date, group]
+    order_matters: true
+    expected_rows: 7
+
+  - id: city_most_customers
+    question: Which city has the most customers? Return only the city name.
+    sql: SELECT city FROM customers GROUP BY city ORDER BY COUNT(*) DESC, city LIMIT 1
+    tags: [group, ranking]
+    expected_rows: 1
+
+  - id: signup_2024_count
+    question: How many customers signed up during the calendar year 2024? Return a single number.
+    sql: SELECT COUNT(*) FROM customers WHERE YEAR(signup_date) = 2024
+    tags: [date, filter]
+    expected_rows: 1
+
+  - id: wireless_mouse_quantity
+    question: >-
+      What is the total quantity ordered of the product named 'Wireless Mouse'?
+      Return a single number.
+    sql: >-
+      SELECT SUM(oi.quantity)
+      FROM order_items oi JOIN products p ON p.product_id = oi.product_id
+      WHERE p.name = 'Wireless Mouse'
+    tags: [join, filter, aggregate]
+    expected_rows: 1
+
+  - id: state_customer_counts
+    question: How many customers are there in each state? Return state and count.
+    sql: SELECT state, COUNT(*) FROM customers GROUP BY state
+    tags: [group]
+    expected_rows: 7
+
+  - id: priciest_per_category
+    question: >-
+      For each product category, which product has the highest price?
+      Return category and product name.
+    sql: >-
+      SELECT category, name FROM (
+        SELECT category, name,
+               ROW_NUMBER() OVER (PARTITION BY category ORDER BY price DESC, name) AS rn
+        FROM products
+      ) WHERE rn = 1
+    tags: [window]
+    expected_rows: 4
+
+  - id: cancelled_revenue
+    question: >-
+      What is the total gross revenue (quantity times unit price) from orders
+      whose status is 'cancelled'? Return a single number.
+    sql: >-
+      SELECT SUM(oi.quantity * oi.unit_price)
+      FROM order_items oi JOIN orders o ON o.order_id = oi.order_id
+      WHERE o.status = 'cancelled'
+    tags: [join, filter, aggregate]
+    expected_rows: 1
+
+  - id: tx_city_orders
+    question: >-
+      For each city in Texas (TX), how many orders were placed by customers in
+      that city? Return city and order count.
+    sql: >-
+      SELECT c.city, COUNT(DISTINCT o.order_id)
+      FROM customers c JOIN orders o ON o.customer_id = c.customer_id
+      WHERE c.state = 'TX' GROUP BY c.city
+    tags: [join, group, filter]
+    expected_rows: 2
