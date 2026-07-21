@@ -2,8 +2,8 @@
 # ABOUTME: for tests and pre-generated candidate sets, and a Claude API implementation.
 """How candidate SQL gets produced.
 
-A generator is anything with `generate(question, schema) -> str`. Three shapes
-ship here:
+A generator is anything with `generate(question, schema) -> str` (the
+SQLGenerator protocol below). Two implementations ship here:
 
 - LookupGenerator: returns SQL from a fixed mapping. Used as the offline test
   fixture, and by `t2s-evals run --candidates`, which scores SQL produced by

@@ -2,12 +2,11 @@
 # ABOUTME: canonicalized row multisets, with float tolerance and an optional order check.
 """Score a candidate query by comparing its executed results to the reference results.
 
-String-matching SQL is the wrong test: two very different query texts can be
-equally correct, and near-identical texts can differ by one predicate and be
-wrong. Execution results are what the user receives, so results are what get
-scored. Rows are canonicalized (floats snapped to a tolerance grid, decimals
-unified with floats, dates ISO-formatted) and compared as multisets unless the
-question itself fixes an order.
+Execution results are what the user receives, so results are what get scored
+(the README covers why string-matching SQL is the wrong test). Rows are
+canonicalized — floats snapped to a tolerance grid, decimals unified with
+floats, dates ISO-formatted — then compared as multisets unless the question
+itself fixes an order.
 """
 
 from __future__ import annotations
